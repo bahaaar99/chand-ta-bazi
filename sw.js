@@ -1,10 +1,10 @@
 const cachePrefix = 'chand-ta-bazi-';
-const cacheName = cachePrefix + 'v1';
+const cacheName = cachePrefix + 'v2';
 const gamePage = new URL('./index.html', self.registration.scope).href;
 const files = [gamePage, './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(files)));
+  event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(files)).then(()=>self.skipWaiting()));
 });
 
 self.addEventListener('activate', event => {
