@@ -3,6 +3,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>چند تا؟</title>
+<meta name="theme-color" content="#e7f5ff">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="./icon-192.png">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#e9f5ff;color:#172747;font:19px Tahoma,system-ui,sans-serif}main{max-width:680px;margin:auto;padding:20px 14px;text-align:center}h1{font-size:26px;margin:0 0 16px}.modes,.actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}button{font:inherit;min-height:52px;padding:10px 16px;border:0;border-radius:16px;background:#fff;color:inherit;cursor:pointer;touch-action:manipulation}button[aria-pressed=true],#check{background:#234a9e;color:white}button:disabled{opacity:.48}#num{font-size:clamp(88px,20vw,140px);line-height:1.05;color:#234a9e;font-weight:bold;margin:14px 0 0}p{margin:10px 0 14px}#board{background:#fff;border:2px solid #9bb8e3;border-radius:24px;overflow:hidden}#dots{min-height:170px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;padding:12px}.slot{width:65px;height:65px;border:2px dashed #7a95c2;border-radius:50%;padding:0;font-size:36px;color:#234a9e}.slot.filled{background:#d9e7ff;border-style:solid}canvas{display:block;width:100%;height:clamp(170px,34vh,320px);touch-action:none}[hidden]{display:none!important}#status{min-height:30px;font-weight:bold}button:focus-visible{outline:3px solid #d26910;outline-offset:2px}
 
@@ -210,9 +214,11 @@ body{background:#e7f5ff}
 }
 .cabin:nth-child(3n+2), .balloon:nth-child(3n+2) { background: #ffb8c7 }
 .cabin:nth-child(3n), .balloon:nth-child(3n) { background: #9fe0cf }
+#install-app{margin:0 auto 12px;background:#145e49;color:#fff}
 </style>
 <main>
 <h1>چند تا؟</h1>
+<button id="install-app" type="button" hidden>نصب بازی</button>
 <div class="modes">
 <button data-mode="train">شهربازی</button>
 <button data-mode="learn">آموزش عددها</button>
@@ -691,5 +697,30 @@ canvas.onpointercancel = cancel;
 canvas.onlostpointercapture = cancel;
 window.addEventListener('resize', resize);
 reset();
+
+const installButton = byId('install-app');
+let installPrompt = null;
+window.addEventListener('beforeinstallprompt', event => {
+  event.preventDefault();
+  installPrompt = event;
+  installButton.hidden = false;
+});
+installButton.onclick = async () => {
+  const prompt = installPrompt;
+  if (!prompt) return;
+  installPrompt = null;
+  installButton.hidden = true;
+  await prompt.prompt();
+};
+window.addEventListener('appinstalled', () => {
+  installPrompt = null;
+  installButton.hidden = true;
+});
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(error => {
+    console.warn('Offline installation unavailable', error);
+  });
+}
 </script>
 </html>
